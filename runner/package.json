@@ -1,0 +1,17 @@
+{
+  "name": "opencode-benchmark-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "bun src/cli/main.ts run",
+    "report": "bun src/cli/main.ts report",
+    "consolidate": "bun src/cli/main.ts consolidate",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "latest"
+  }
+}
