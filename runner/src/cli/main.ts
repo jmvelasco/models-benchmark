@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
-import { runBenchmark } from "../application/benchmark-runner";
-import { consolidateBenchmark } from "../application/consolidation";
-import { generateRunReports } from "../application/report-generation";
-import { GitCliRepository } from "../infrastructure/git-repository";
-import { OpenCodeCliClient } from "../infrastructure/opencode-client";
-import { SpawnProcessRunner } from "../infrastructure/process-runner";
-import { FileRunRepository } from "../infrastructure/run-repository";
-import { SqliteUsageRepository } from "../infrastructure/usage-repository";
+import { runBenchmark } from "../features/benchmark-execution/application/benchmark-runner";
+import { GitCliRepository } from "../features/benchmark-execution/infrastructure/git-repository";
+import { SqliteUsageRepository } from "../features/benchmark-execution/infrastructure/usage-repository";
+import { consolidateBenchmark } from "../features/consolidation/application/consolidation";
+import { generateRunReports } from "../features/run-reporting/application/report-generation";
+import { OpenCodeCliClient } from "../shared/infrastructure/opencode-client";
+import { SpawnProcessRunner } from "../shared/infrastructure/process-runner";
+import { FileRunRepository } from "../shared/infrastructure/run-repository";
 import { parseCliArguments, type CliCommand } from "./arguments";
 
 export interface CliIo {

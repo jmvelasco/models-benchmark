@@ -122,6 +122,33 @@ bun test
 bun run typecheck
 ```
 
-La organización es por funcionalidad: dominio puro en `src/domain`, casos de uso en `src/application`, adaptadores externos en `src/infrastructure`, presentación Markdown en `src/reporting` y CLI en `src/cli`.
+La organización es por vertical slicing. La CLI es la raíz de composición y cada funcionalidad agrupa sus propias capas:
+
+```text
+src/
+  cli/                         # entrada, argumentos y composición
+  features/
+    benchmark-execution/
+      application/             # ejecución de la batería
+      domain/                  # incidencias, resumen de tests y criterio de éxito
+      infrastructure/          # Git y captura de consumo
+    run-reporting/
+      application/             # regeneración de informes por batería
+      presentation/            # renderizado Markdown
+    consolidation/
+      application/             # orquestación del informe consolidado
+      domain/                  # ranking, grupos y análisis
+      presentation/            # prompt y validación del informe
+  shared/
+    domain/                    # contrato serializable de ejecuciones
+    infrastructure/            # persistencia, procesos, OpenCode y saneado
+```
+
+Las reglas de dependencia son:
+
+- `cli` compone las verticales y puede usar sus aplicaciones y los adaptadores compartidos.
+- Cada vertical puede depender de su propio dominio y de `shared`, pero nunca de otra vertical.
+- `shared` no depende de ninguna vertical ni de la CLI.
+- Las pruebas se sitúan en `tests/` dentro de la capa correspondiente.
 
 No se admite compatibilidad con los logs de las antiguas implementaciones shell/Python. Solo se consumen resultados estructurados creados por esta versión.

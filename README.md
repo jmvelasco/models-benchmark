@@ -13,7 +13,7 @@ La documentación completa del runner —requisitos, comandos, configuración, a
 benchmark/
 ├── README.md        # este documento
 ├── runner/          # motor de benchmark (TypeScript + Bun)
-│   ├── src/         # dominio, aplicación, infraestructura, reporting y CLI
+│   ├── src/         # verticales de funcionalidad, núcleo compartido y CLI
 │   ├── logs/        # resultados estructurados y logs (ignorado por Git)
 │   └── README.md    # documentación detallada del runner
 └── target/          # proyecto objetivo sobre el que compiten los modelos
