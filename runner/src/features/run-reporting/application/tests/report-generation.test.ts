@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { emptyChanges, emptyUsage, type BenchmarkRun } from "../../../../shared/domain/run";
 import { FileRunRepository } from "../../../../shared/infrastructure/run-repository";
+import { runReportCommand } from "../report-command-runner";
 import { generateRunReports } from "../report-generation";
 
 const temporaryDirectories: string[] = [];
@@ -68,5 +69,30 @@ describe("The ReportGeneration", () => {
         { logsRoot: join(root, "data"), reportsRoot: join(root, "reports"), runId: "run_missing" },
       ),
     ).rejects.toThrow("No existe la ejecución");
+  });
+
+  it("reports every generated path through the injected command output", async () => {
+    const root = temporaryDirectory();
+    const output: string[] = [];
+    const loadedRunIds: string[] = [];
+    const runStore = {
+      createRunDirectory: () => "unused",
+      save: () => undefined,
+      load: (runId: string) => {
+        loadedRunIds.push(runId);
+        return completedRun(runId);
+      },
+      loadAll: () => [completedRun("run_1")],
+    };
+
+    const paths = await runReportCommand(
+      { runStore },
+      { logsRoot: join(root, "data"), reportsRoot: join(root, "reports"), runId: "run_1" },
+      { write: (message) => output.push(message) },
+    );
+
+    expect(loadedRunIds).toEqual(["run_1"]);
+    expect(paths).toHaveLength(1);
+    expect(output).toEqual([`Informe generado: ${paths[0]}`]);
   });
 });

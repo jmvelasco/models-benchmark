@@ -122,23 +122,22 @@ bun test
 bun run typecheck
 ```
 
-La organización es por vertical slicing. La CLI es la raíz de composición y cada funcionalidad agrupa sus propias capas:
+La organización es por vertical slicing. La CLI es la raíz de composición y cada funcionalidad agrupa sus propias capas. Los casos de uso de aplicación reciben dependencias inyectadas; los runners de comando adaptan esos casos de uso a la salida de la CLI sin conocer sus tipos ni instanciar infraestructura:
 
 ```text
 src/
-  cli/                         # entrada, argumentos y composición
+  cli/                         # entrada, argumentos, despacho y composición de adaptadores
   features/
     benchmark-execution/
-      application/             # ejecución de la batería
+      application/             # ejecución de la batería y adaptación de su comando
       domain/                  # incidencias, resumen de tests y criterio de éxito
       infrastructure/          # Git y captura de consumo
     run-reporting/
-      application/             # regeneración de informes por batería
+      application/             # generación de informes y adaptación de su comando
       presentation/            # renderizado Markdown
     consolidation/
-      application/             # orquestación del informe consolidado
+      application/             # prompt, validación del informe consolidado y adaptación de su comando
       domain/                  # ranking, grupos y análisis
-      presentation/            # prompt y validación del informe
   shared/
     domain/                    # contrato serializable de ejecuciones
     infrastructure/            # persistencia, procesos, OpenCode y saneado
@@ -146,8 +145,9 @@ src/
 
 Las reglas de dependencia son:
 
-- `cli` compone las verticales y puede usar sus aplicaciones y los adaptadores compartidos.
+- `cli` compone las verticales, instancia los adaptadores concretos y coordina la generación del informe al terminar una batería.
 - Cada vertical puede depender de su propio dominio y de `shared`, pero nunca de otra vertical.
+- Los runners de aplicación reciben puertos estructurales para sus dependencias y salida, pero no importan `cli` ni adaptadores concretos.
 - `shared` no depende de ninguna vertical ni de la CLI.
 - Las pruebas se sitúan en `tests/` dentro de la capa correspondiente.
 

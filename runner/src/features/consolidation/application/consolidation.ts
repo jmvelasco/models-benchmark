@@ -14,7 +14,7 @@ import { analyzeConsolidation, type ConsolidationAnalysis } from "../domain/cons
 import {
   assertValidConsolidatedReport,
   buildConsolidatedReportPrompt,
-} from "../presentation/consolidated-report";
+} from "./consolidated-report";
 
 export interface ConsolidationDependencies {
   openCode: OpenCodeClient;

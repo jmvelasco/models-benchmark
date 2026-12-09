@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { emptyChanges, emptyUsage, type BenchmarkRun } from "../../../../shared/domain/run";
 import type { AgentRunInput, AgentRunResult, OpenCodeClient } from "../../../../shared/infrastructure/opencode-client";
 import { FileRunRepository } from "../../../../shared/infrastructure/run-repository";
-import { requiredConsolidatedSections } from "../../presentation/consolidated-report";
+import { requiredConsolidatedSections } from "../consolidated-report";
+import { runConsolidationCommand } from "../consolidation-command-runner";
 import { consolidateBenchmark } from "../consolidation";
 
 const temporaryDirectories: string[] = [];
@@ -100,5 +101,29 @@ describe("The Consolidation", () => {
 
     await expect(consolidation).rejects.toThrow("Falta la sección");
     expect(readFileSync(reportPath, "utf8")).toBe("informe anterior\n");
+  });
+
+  it("prints the consolidated report and leading ranking through the injected command output", async () => {
+    const root = temporaryDirectory();
+    const output: string[] = [];
+    const runStore = {
+      createRunDirectory: () => "unused",
+      save: () => undefined,
+      load: () => completedRun(),
+      loadAll: () => [completedRun()],
+    };
+
+    const result = await runConsolidationCommand(
+      { openCode: new WritingOpenCode(true), runStore },
+      { reportsRoot: join(root, "reports"), runnerRoot: root, modelId: "opencode-go/redactor", timeoutMs: 1000 },
+      { write: (message) => output.push(message) },
+    );
+
+    expect(output).toEqual([
+      `Informe consolidado: ${result.reportPath}`,
+      ...result.analysis.ranking
+        .slice(0, 5)
+        .map((entry, index) => `${index + 1}. ${entry.model.id} (${entry.group})`),
+    ]);
   });
 });

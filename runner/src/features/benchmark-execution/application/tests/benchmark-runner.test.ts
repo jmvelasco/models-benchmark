@@ -8,6 +8,7 @@ import type { ProcessResult, ProcessRunner, ProcessSpec } from "../../../../shar
 import { FileRunRepository } from "../../../../shared/infrastructure/run-repository";
 import type { GitRepository, TestSnapshot } from "../../infrastructure/git-repository";
 import type { UsageQuery, UsageRepository } from "../../infrastructure/usage-repository";
+import { runBenchmarkCommand } from "../benchmark-command-runner";
 import { runBenchmark } from "../benchmark-runner";
 
 const temporaryDirectories: string[] = [];
@@ -137,5 +138,37 @@ describe("The BenchmarkRunner", () => {
     expect(usage.queries[0]).toMatchObject({ modelShortName: "alpha", directory: "/target" });
     expect(existsSync(join(logsRoot, run.runId, "opencode-go_alpha.log"))).toBe(true);
     expect(existsSync(join(logsRoot, run.runId, "opencode-go_beta.tests.log"))).toBe(true);
+  });
+
+  it("emits progress and the execution summary through the injected command output", async () => {
+    const logsRoot = temporaryDirectory();
+    const output: string[] = [];
+    const date = new Date(2026, 0, 2, 3, 4, 5);
+
+    const run = await runBenchmarkCommand(
+      {
+        openCode: new FakeOpenCode(),
+        git: new FakeGit(),
+        usage: new FakeUsage(),
+        runStore: new FileRunRepository(logsRoot),
+        processRunner: new FakeTestProcessRunner(),
+      },
+      {
+        targetDirectory: "/target",
+        logsRoot,
+        prompt: "prompt",
+        timeoutMs: 1000,
+        testTimeoutMs: 1000,
+        now: () => date,
+      },
+      { write: (message) => output.push(message) },
+    );
+
+    expect(run.runId).toBe("run_20260102_030405");
+    expect(output).toEqual([
+      "[1/2] opencode-go/alpha",
+      "[2/2] opencode-go/beta",
+      "Batería run_20260102_030405: 1/2 éxitos completos",
+    ]);
   });
 });
